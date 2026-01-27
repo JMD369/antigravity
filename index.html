@@ -1,0 +1,695 @@
+<!DOCTYPE html>
+<html lang="tr" class="scroll-smooth">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Antigravity Tools - Guide</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Chakra+Petch:wght@300;400;500;600;700&family=Krona+One&family=Manrope:wght@200;400;600;800&display=swap" rel="stylesheet">
+	<link rel="icon" type="image/png" href="favicon.png" />
+    
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['Manrope', 'sans-serif'],
+                        tech: ['Chakra Petch', 'sans-serif'],
+                        display: ['Krona One', 'sans-serif'],
+                    },
+                    colors: {
+                        void: '#050505',
+                        surface: '#0a0a0a',
+                        acid: '#ccff00',
+                        acidhov: '#b3e600',
+                        dim: '#333333',
+                        subtle: '#888888'
+                    },
+                    backgroundImage: {
+                        'grid-pattern': "linear-gradient(to right, #1a1a1a 1px, transparent 1px), linear-gradient(to bottom, #1a1a1a 1px, transparent 1px)",
+                    },
+                    animation: {
+                        'float': 'float 6s ease-in-out infinite',
+                        'scan': 'scan 4s linear infinite',
+                    },
+                    keyframes: {
+                        float: {
+                            '0%, 100%': { transform: 'translateY(0)' },
+                            '50%': { transform: 'translateY(-20px)' },
+                        },
+                        scan: {
+                            '0%': { transform: 'translateY(-100%)' },
+                            '100%': { transform: 'translateY(100%)' },
+                        }
+                    }
+                }
+            }
+        }
+    </script>
+    <style>
+        body {
+            background-color: #050505;
+            color: #e0e0e0;
+            overflow-x: hidden;
+        }
+        
+        .noise-overlay {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            pointer-events: none;
+            z-index: 9999;
+            opacity: 0.03;
+            background: url('data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHdpZHRoPSI1MDAiIGhlaWdodD0iNTAwIj48ZmlsdGVyIGlkPSJub2lzZSI+PGZlVHVyYnVsZW5jZSB0eXBlPSJmcmFjdGFsTm9pc2UiIGJhc2VGcmVxdWVuY3k9IjAuNjUiIG51bU9jdGF2ZXM9IjMiIHN0aXRjaFRpbGVzPSJzdGl0Y2giLz48L2ZpbHRlcj48cmVjdCB3aWR0aD0iMTAwJSIgaGVpZ2h0PSIxMDAlIiBmaWx0ZXI9InVybCgjbm9pc2UpIiBvcGFjaXR5PSIxIi8+PC9zdmc+');
+        }
+
+        .tech-border {
+            position: relative;
+            background: #0a0a0a;
+            border: 1px solid #222;
+        }
+        
+        .tech-border::before, .tech-border::after {
+            content: '';
+            position: absolute;
+            width: 8px;
+            height: 8px;
+            transition: all 0.3s ease;
+        }
+
+        .tech-border::before { top: -1px; left: -1px; border-top: 2px solid #ccff00; border-left: 2px solid #ccff00; }
+        .tech-border::after { bottom: -1px; right: -1px; border-bottom: 2px solid #ccff00; border-right: 2px solid #ccff00; }
+
+        .tech-border:hover::before, .tech-border:hover::after {
+            width: 100%;
+            height: 100%;
+        }
+
+        .glow-text {
+            text-shadow: 0 0 10px rgba(204, 255, 0, 0.3);
+        }
+
+        ::-webkit-scrollbar {
+            width: 10px;
+        }
+        ::-webkit-scrollbar-track {
+            background: #050505;
+            border-left: 1px solid #1a1a1a;
+        }
+        ::-webkit-scrollbar-thumb {
+            background: #333;
+            border: 1px solid #050505;
+        }
+        ::-webkit-scrollbar-thumb:hover {
+            background: #ccff00;
+        }
+
+        .image-zoom-container {
+            position: relative;
+            overflow: hidden;
+            border: 1px solid #333;
+            cursor: zoom-in;
+        }
+        
+        .image-zoom-container::after {
+            content: attr(data-scan-text);
+            position: absolute;
+            bottom: 0;
+            right: 0;
+            background: #ccff00;
+            color: #000;
+            font-family: 'Chakra Petch', sans-serif;
+            font-weight: 700;
+            font-size: 10px;
+            padding: 4px 8px;
+            transform: translateY(100%);
+            transition: transform 0.2s ease;
+        }
+
+        .image-zoom-container:hover::after {
+            transform: translateY(0);
+        }
+
+        .image-zoom-container:hover img {
+            transform: scale(1.05);
+            filter: grayscale(0%);
+        }
+
+        .image-zoom-container img {
+            transition: transform 0.5s cubic-bezier(0.25, 0.46, 0.45, 0.94), filter 0.3s;
+            filter: grayscale(40%);
+        }
+
+        .scan-line {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 2px;
+            background: rgba(204, 255, 0, 0.5);
+            box-shadow: 0 0 10px #ccff00;
+            z-index: 10;
+            pointer-events: none;
+            opacity: 0;
+        }
+
+        .image-zoom-container:hover .scan-line {
+            opacity: 1;
+            animation: scan 2s linear infinite;
+        }
+
+        #lightbox {
+            display: none;
+            position: fixed;
+            inset: 0;
+            background: rgba(5, 5, 5, 0.95);
+            backdrop-filter: blur(10px);
+            z-index: 10000;
+            justify-content: center;
+            align-items: center;
+            cursor: zoom-out;
+        }
+        
+        #lightbox.active { display: flex; animation: fadeIn 0.3s forwards; }
+        
+        @keyframes fadeIn { from { opacity: 0; } to { opacity: 1; } }
+
+        .glitch-hover:hover {
+            animation: glitch 0.3s cubic-bezier(.25, .46, .45, .94) both infinite;
+        }
+
+        @keyframes glitch {
+            0% { transform: translate(0) }
+            20% { transform: translate(-2px, 2px) }
+            40% { transform: translate(-2px, -2px) }
+            60% { transform: translate(2px, 2px) }
+            80% { transform: translate(2px, -2px) }
+            100% { transform: translate(0) }
+        }
+    </style>
+</head>
+<body class="selection:bg-acid selection:text-black">
+
+    <div class="noise-overlay"></div>
+    <div class="fixed inset-0 bg-grid-pattern bg-[length:40px_40px] opacity-[0.07] pointer-events-none z-0"></div>
+
+    <nav class="fixed w-full z-50 border-b border-dim bg-void/90 backdrop-blur-md">
+        <div class="max-w-7xl mx-auto px-6 h-20 flex items-center justify-between">
+            <div class="flex items-center gap-4">
+                <div class="w-10 h-10 border border-acid bg-acid/10 flex items-center justify-center">
+                    <i class="fa-solid fa-rocket text-acid text-xl"></i>
+                </div>
+                <div class="flex flex-col">
+                    <span class="font-display font-bold text-lg tracking-tighter uppercase text-white">Antigravity</span>
+                    <span class="font-tech text-xs text-acid tracking-[0.2em] uppercase" data-i18n="nav_proto">Protocol: Active</span>
+                </div>
+            </div>
+            
+            <div class="flex items-center gap-8">
+                <div class="hidden md:flex items-center gap-8 font-tech text-sm tracking-widest uppercase">
+                    <a href="#hesap" class="text-subtle hover:text-acid transition-colors duration-300 decoration-0 relative group">
+                        <span class="mr-2 text-acid opacity-50">01</span> <span data-i18n="nav_accounts">Accounts</span>
+                        <span class="absolute -bottom-2 left-0 w-0 h-[1px] bg-acid transition-all duration-300 group-hover:w-full"></span>
+                    </a>
+                    <a href="#proxy" class="text-subtle hover:text-acid transition-colors duration-300 decoration-0 relative group">
+                        <span class="mr-2 text-acid opacity-50">02</span> <span data-i18n="nav_proxy">Proxy Link</span>
+                        <span class="absolute -bottom-2 left-0 w-0 h-[1px] bg-acid transition-all duration-300 group-hover:w-full"></span>
+                    </a>
+                    <a href="#windows" class="text-subtle hover:text-acid transition-colors duration-300 decoration-0 relative group">
+                        <span class="mr-2 text-acid opacity-50">03</span> <span data-i18n="nav_env">Environment</span>
+                        <span class="absolute -bottom-2 left-0 w-0 h-[1px] bg-acid transition-all duration-300 group-hover:w-full"></span>
+                    </a>
+                </div>
+                
+                <button onclick="toggleLanguage()" class="font-tech text-xs font-bold border border-dim px-3 py-1 hover:border-acid hover:text-acid transition-all flex items-center gap-2">
+                    <i class="fa-solid fa-globe"></i>
+                    <span id="lang-display">TR</span>
+                </button>
+            </div>
+        </div>
+    </nav>
+
+    <header class="relative pt-40 pb-24 px-6 overflow-hidden border-b border-dim">
+        <div class="max-w-7xl mx-auto relative z-10">
+            <div class="flex flex-col md:flex-row items-end justify-between gap-12">
+                <div class="flex-1">
+                    <div class="inline-flex items-center gap-2 px-3 py-1 mb-6 border border-acid/30 bg-acid/5 text-acid font-tech text-xs tracking-widest uppercase">
+                        <span class="w-2 h-2 bg-acid rounded-none animate-pulse"></span>
+                        <span data-i18n="hero_badge">System Online</span>
+                    </div>
+                    <h1 class="font-display text-5xl md:text-7xl lg:text-8xl leading-[0.9] text-white uppercase mb-8">
+                        <span data-i18n="hero_title_1">Break The</span> <br>
+                        <span class="text-transparent bg-clip-text bg-gradient-to-r from-acid to-white/50" data-i18n="hero_title_2">Gravity</span>
+                    </h1>
+                    <p class="font-sans text-xl text-subtle max-w-xl border-l border-acid/50 pl-6 py-2" data-i18n="hero_desc">
+                        Initialize direct uplink between Google-provided free Claude models and your local development environment.
+                    </p>
+                </div>
+                
+                <div class="flex flex-col gap-4 w-full md:w-auto">
+                    <a href="https://github.com/lbjlaq/Antigravity-Manager/releases/latest" target="_blank" class="tech-border bg-surface text-white px-8 py-5 font-tech font-bold uppercase tracking-wider text-sm flex items-center justify-between gap-6 group hover:bg-white hover:text-black transition-colors">
+                        <span data-i18n="btn_download">Initialize Tool</span>
+                        <i class="fa-solid fa-download text-acid group-hover:text-black transition-colors"></i>
+                    </a>
+                    <a href="https://claude.com/product/claude-code" target="_blank" class="border border-dim text-subtle px-8 py-5 font-tech font-bold uppercase tracking-wider text-sm flex items-center justify-between gap-6 hover:border-white hover:text-white transition-all">
+                        <span data-i18n="btn_cli">Get Claude CLI</span>
+                        <i class="fa-solid fa-terminal"></i>
+                    </a>
+                </div>
+            </div>
+        </div>
+        
+        <div class="absolute right-0 top-1/2 -translate-y-1/2 opacity-10 font-display text-[20rem] text-white pointer-events-none whitespace-nowrap select-none">
+            AG-01
+        </div>
+    </header>
+
+    <main>
+        <section id="hesap" class="py-24 px-6 border-b border-dim relative">
+            <div class="absolute top-0 left-0 bg-acid text-black font-tech text-xs font-bold px-3 py-1" data-i18n="phase_01">PHASE 01</div>
+            <div class="max-w-7xl mx-auto">
+                <div class="grid lg:grid-cols-2 gap-16 items-start">
+                    <div class="space-y-12">
+                        <h2 class="font-display text-4xl text-white uppercase">
+                            <span data-i18n="auth_title_1">Authentication</span> <br>
+                            <span class="text-acid" data-i18n="auth_title_2">Sequence</span>
+                        </h2>
+                        
+                        <div class="space-y-8">
+                            <div class="group">
+                                <h3 class="font-tech text-acid text-lg mb-2 flex items-center gap-3">
+                                    <span class="w-6 h-6 border border-acid flex items-center justify-center text-xs">01</span>
+                                    <span data-i18n="step_01_title">SYSTEM INJECTION</span>
+                                </h3>
+                                <p class="text-subtle pl-9 border-l border-dim group-hover:border-acid/50 transition-colors" data-i18n="step_01_desc">
+                                    Launch Antigravity Tools. Execute "Add Account". This initiates the OAuth bridge via browser.
+                                </p>
+                            </div>
+                            
+                            <div class="group">
+                                <h3 class="font-tech text-acid text-lg mb-2 flex items-center gap-3">
+                                    <span class="w-6 h-6 border border-acid flex items-center justify-center text-xs">02</span>
+                                    <span data-i18n="step_02_title">SYNC VERIFICATION</span>
+                                </h3>
+                                <p class="text-subtle pl-9 border-l border-dim group-hover:border-acid/50 transition-colors" data-i18n="step_02_desc">
+                                    Navigate to Antigravity (Google Service). Re-authenticate with the injected accounts to finalize the handshake.
+                                </p>
+                            </div>
+
+                            <div class="border border-red-900/50 bg-red-900/10 p-6 flex items-start gap-4 mt-8">
+                                <i class="fa-solid fa-triangle-exclamation text-red-500 mt-1"></i>
+                                <div class="text-sm font-mono text-red-200">
+                                    <span class="block font-bold mb-1" data-i18n="warn_title">WARNING: CRITICAL STEP</span>
+                                    <span data-i18n="warn_desc">Skipping secondary verification will result in API refusal. Both systems must acknowledge the user identity.</span>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="image-zoom-container bg-surface" onclick="openLightbox(this.querySelector('img').src)" data-scan-text="CLICK TO SCAN">
+                        <div class="scan-line"></div>
+                        <img src="image_84ffd0.png" alt="Interface" class="w-full h-auto">
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <section id="proxy" class="py-24 px-6 border-b border-dim bg-surface/30 relative">
+            <div class="absolute top-0 left-0 bg-white text-black font-tech text-xs font-bold px-3 py-1" data-i18n="phase_02">PHASE 02</div>
+            <div class="max-w-7xl mx-auto">
+                <div class="grid lg:grid-cols-2 gap-16 items-center">
+                    <div class="image-zoom-container order-2 lg:order-1" onclick="openLightbox(this.querySelector('img').src)" data-scan-text="CLICK TO SCAN">
+                        <div class="scan-line"></div>
+                        <img src="antigravity_tools_api_ve_otomatik-baslatma.png" alt="Proxy Config" class="w-full h-auto">
+                    </div>
+                    
+                    <div class="order-1 lg:order-2 space-y-10">
+                        <div class="flex items-end gap-4 border-b border-acid/20 pb-4">
+                            <h2 class="font-display text-4xl text-white uppercase">Proxy <span class="text-outline text-transparent stroke-white" style="-webkit-text-stroke: 1px white;" data-i18n="proxy_title_2">Uplink</span></h2>
+                            <span class="font-mono text-acid text-sm mb-2 blink" data-i18n="proxy_status">/// READY</span>
+                        </div>
+
+                        <ul class="space-y-6 font-mono text-sm text-subtle">
+                            <li class="flex items-center gap-4">
+                                <i class="fa-regular fa-square-check text-acid"></i>
+                                <span><span data-i18n="proxy_target">TARGET:</span> <strong class="text-white" data-i18n="proxy_target_val">API Proxy Tab</strong></span>
+                            </li>
+                            <li class="flex items-center gap-4">
+                                <i class="fa-regular fa-square-check text-acid"></i>
+                                <span><span data-i18n="proxy_proto">PROTOCOL:</span> <strong class="text-white" data-i18n="proxy_proto_val">Allow LAN Access</strong> [ENABLED]</span>
+                            </li>
+                            <li class="flex items-center gap-4">
+                                <i class="fa-regular fa-square text-subtle"></i>
+                                <span><span data-i18n="proxy_auto">AUTOSTART:</span> <strong class="text-white" data-i18n="proxy_auto_val">Optional</strong></span>
+                            </li>
+                        </ul>
+
+                        <div class="p-6 border border-acid bg-acid/5 relative overflow-hidden">
+                            <div class="absolute top-0 right-0 p-2 opacity-20">
+                                <i class="fa-solid fa-key text-4xl"></i>
+                            </div>
+                            <h4 class="font-tech text-acid font-bold uppercase mb-2" data-i18n="extract_title">Extraction Required</h4>
+                            <p class="text-sm text-white mb-4" data-i18n="extract_desc">Initialize service to generate the access key.</p>
+                            <div class="bg-black border border-dim p-3 font-mono text-xs text-subtle flex justify-between items-center">
+                                <span>sk-ant-4829...</span>
+                                <span class="text-acid" data-i18n="btn_copy">[COPY]</span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <section id="windows" class="py-24 px-6 border-b border-dim relative">
+            <div class="absolute top-0 left-0 bg-acid text-black font-tech text-xs font-bold px-3 py-1" data-i18n="phase_03">PHASE 03</div>
+            <div class="max-w-7xl mx-auto space-y-24">
+                
+                <div class="text-center max-w-3xl mx-auto">
+                    <h2 class="font-display text-4xl md:text-5xl text-white uppercase mb-6">Environment <br> <span class="text-acid" data-i18n="env_title_2">Variables</span></h2>
+                    <p class="font-mono text-subtle" data-i18n="env_subtitle">Mapping the Claude bridge to the local operating system kernel.</p>
+                </div>
+
+                <div class="grid lg:grid-cols-2 gap-12 items-center border border-dim p-1">
+                    <div class="p-8">
+                        <div class="font-tech text-acid text-sm tracking-widest mb-4" data-i18n="step_31_label">STEP 3.1 // LOCATE</div>
+                        <h3 class="font-sans font-bold text-2xl text-white mb-4" data-i18n="step_31_title">System Search</h3>
+                        <p class="text-subtle font-mono text-sm mb-6" data-i18n="step_31_desc">
+                            > Press WIN Key <br>
+                            > Input "env" or "ortam değişkenleri" <br>
+                            > Select "Edit environment variables for your account"
+                        </p>
+                    </div>
+                    <div class="image-zoom-container h-full" onclick="openLightbox(this.querySelector('img').src)" data-scan-text="CLICK TO SCAN">
+                        <div class="scan-line"></div>
+                        <img src="baslat_ortam-degiskenleri.png" alt="Search" class="w-full h-full object-cover">
+                    </div>
+                </div>
+
+                <div class="grid lg:grid-cols-2 gap-12 items-center border border-dim p-1">
+                    <div class="image-zoom-container h-full order-2 lg:order-1" onclick="openLightbox(this.querySelector('img').src)" data-scan-text="CLICK TO SCAN">
+                        <div class="scan-line"></div>
+                        <img src="ortam-degiskenleri_buton.png" alt="Variables Window" class="w-full h-full object-cover">
+                    </div>
+                    <div class="p-8 order-1 lg:order-2">
+                        <div class="font-tech text-acid text-sm tracking-widest mb-4" data-i18n="step_32_label">STEP 3.2 // INITIATE</div>
+                        <h3 class="font-sans font-bold text-2xl text-white mb-4" data-i18n="step_32_title">Create New Variable</h3>
+                        <p class="text-subtle font-mono text-sm mb-6" data-i18n="step_32_desc">
+                            Focus on the upper section labeled "User variables".<br>
+                            Click the button marked [NEW].
+                        </p>
+                        <div class="mt-4 image-zoom-container w-1/2 border border-dim" onclick="openLightbox(this.querySelector('img').src)" data-scan-text="CLICK TO SCAN">
+                             <img src="ortam-degiskenleri_yeni_butonu.png" alt="New Button" class="w-full">
+                        </div>
+                    </div>
+                </div>
+
+                <div class="grid md:grid-cols-2 gap-8">
+                    <div class="bg-surface border border-dim p-8 relative overflow-hidden group hover:border-acid transition-colors">
+                        <div class="absolute top-0 right-0 bg-dim text-white text-[10px] font-mono px-2 py-1 group-hover:bg-acid group-hover:text-black">VAR_01</div>
+                        <label class="block font-tech text-subtle text-xs uppercase tracking-widest mb-2" data-i18n="var_name">Variable Name</label>
+                        <div class="flex items-center justify-between bg-void border border-dim p-3 mb-6">
+                            <code class="text-acid font-mono text-sm">ANTHROPIC_API_KEY</code>
+                            <button onclick="copyToClipboard('ANTHROPIC_API_KEY')" class="text-subtle hover:text-white"><i class="fa-regular fa-copy"></i></button>
+                        </div>
+                        <label class="block font-tech text-subtle text-xs uppercase tracking-widest mb-2" data-i18n="var_val">Variable Value</label>
+                        <div class="bg-void border border-dim p-3">
+                            <code class="text-gray-500 font-mono text-xs" data-i18n="var_paste">[PASTE YOUR SK-ANT KEY HERE]</code>
+                        </div>
+                    </div>
+
+                    <div class="bg-surface border border-dim p-8 relative overflow-hidden group hover:border-acid transition-colors">
+                        <div class="absolute top-0 right-0 bg-dim text-white text-[10px] font-mono px-2 py-1 group-hover:bg-acid group-hover:text-black">VAR_02</div>
+                        <label class="block font-tech text-subtle text-xs uppercase tracking-widest mb-2" data-i18n="var_name">Variable Name</label>
+                        <div class="flex items-center justify-between bg-void border border-dim p-3 mb-6">
+                            <code class="text-acid font-mono text-sm">ANTHROPIC_BASE_URL</code>
+                            <button onclick="copyToClipboard('ANTHROPIC_BASE_URL')" class="text-subtle hover:text-white"><i class="fa-regular fa-copy"></i></button>
+                        </div>
+                        <label class="block font-tech text-subtle text-xs uppercase tracking-widest mb-2" data-i18n="var_val">Variable Value</label>
+                        <div class="flex items-center justify-between bg-void border border-dim p-3">
+                            <code class="text-white font-mono text-sm">http://127.0.0.1:8045</code>
+                            <button onclick="copyToClipboard('http://127.0.0.1:8045')" class="text-subtle hover:text-white"><i class="fa-regular fa-copy"></i></button>
+                        </div>
+                    </div>
+                </div>
+
+            </div>
+        </section>
+
+        <section class="py-24 px-6 border-b border-dim bg-acid/5">
+            <div class="max-w-4xl mx-auto text-center">
+                <h2 class="font-display text-2xl text-white mb-8">
+                    <span data-i18n="auto_title_1">Alternative Route:</span> <span class="text-acid" data-i18n="auto_title_2">Auto-Sync</span>
+                </h2>
+                <div class="inline-block p-[1px] bg-gradient-to-r from-transparent via-acid to-transparent w-full max-w-lg">
+                    <div class="bg-black p-8">
+                        <p class="font-mono text-subtle text-sm mb-6" data-i18n="auto_desc">
+                            Bypass manual configuration if environment permits. Execute "Sync Now" within the main tool interface.
+                        </p>
+                        <button class="bg-dim text-subtle px-8 py-3 font-tech text-xs uppercase tracking-[0.2em] cursor-not-allowed border border-transparent hover:border-white/20">
+                            <i class="fa-solid fa-sync fa-spin mr-2"></i> <span data-i18n="auto_btn">Syncing...</span>
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <section class="py-32 px-6">
+            <div class="max-w-2xl mx-auto text-center">
+                <div class="mb-4 font-tech text-acid text-xs tracking-[0.5em] uppercase animate-pulse" data-i18n="verify_label">Verification</div>
+                <h2 class="font-display text-4xl text-white mb-12" data-i18n="exec_title">Execute</h2>
+                
+                <div class="bg-surface border border-dim p-2 rounded-sm shadow-2xl relative group">
+                    <div class="absolute top-0 left-0 w-full h-1 bg-gradient-to-r from-transparent via-acid to-transparent opacity-50"></div>
+                    <div class="bg-void p-6 font-mono text-left text-sm relative overflow-hidden">
+                        <div class="flex gap-2 mb-4 opacity-30">
+                            <div class="w-3 h-3 rounded-full bg-red-500"></div>
+                            <div class="w-3 h-3 rounded-full bg-yellow-500"></div>
+                            <div class="w-3 h-3 rounded-full bg-green-500"></div>
+                        </div>
+                        <div class="text-subtle">C:\Users\Dev> <span class="text-white typing-effect">claude</span></div>
+                        <div class="mt-2 text-acid">
+                            <span data-i18n="term_init">> Initializing...</span><br>
+                            <span data-i18n="term_conn">> Proxy: CONNECTED [127.0.0.1:8045]</span><br>
+                            <span data-i18n="term_auth">> Authentication: VERIFIED</span><br>
+                            <span data-i18n="term_welcome">> Welcome to Claude Code.</span>
+                        </div>
+                        <button onclick="copyToClipboard('claude')" class="absolute top-4 right-4 text-xs text-subtle hover:text-white border border-dim hover:border-white px-2 py-1 transition-all" data-i18n="copy_cmd">COPY CMD</button>
+                    </div>
+                </div>
+            </div>
+        </section>
+    </main>
+
+    <footer class="border-t border-dim bg-surface py-12 px-6">
+        <div class="max-w-7xl mx-auto flex flex-col md:flex-row justify-between items-center gap-6">
+            <div class="flex items-center gap-3">
+                <i class="fa-solid fa-rocket text-subtle"></i>
+                <span class="font-tech text-subtle text-xs tracking-widest uppercase">Antigravity Tools // 2026</span>
+            </div>
+            <div class="font-mono text-xs text-dim" data-i18n="footer_rights">
+                It has been created using artificial intelligence.
+            </div>
+        </div>
+    </footer>
+
+    <div id="toast" class="fixed bottom-10 right-10 bg-acid text-black font-tech font-bold px-6 py-3 transform translate-y-32 transition-transform duration-300 z-50 border border-white" data-i18n="toast_msg">
+        DATA COPIED TO CLIPBOARD
+    </div>
+
+    <div id="lightbox" onclick="closeLightbox()">
+        <img id="lightbox-img" src="" alt="Full Screen">
+    </div>
+
+    <script>
+        const translations = {
+            en: {
+                nav_proto: "Protocol: Active",
+                nav_accounts: "Accounts",
+                nav_proxy: "Proxy Link",
+                nav_env: "Environment",
+                hero_badge: "System Online",
+                hero_title_1: "Break The",
+                hero_title_2: "Gravity",
+                hero_desc: "Initialize direct uplink between Google-provided free Claude models and your local development environment.",
+                btn_download: "Initialize Tool",
+                btn_cli: "Get Claude CLI",
+                phase_01: "PHASE 01",
+                auth_title_1: "Authentication",
+                auth_title_2: "Sequence",
+                step_01_title: "SYSTEM INJECTION",
+                step_01_desc: "Launch Antigravity Tools. Execute \"Add Account\". This initiates the OAuth bridge via browser.",
+                step_02_title: "SYNC VERIFICATION",
+                step_02_desc: "Navigate to Antigravity (Google Service). Re-authenticate with the injected accounts to finalize the handshake.",
+                warn_title: "WARNING: CRITICAL STEP",
+                warn_desc: "Skipping secondary verification will result in API refusal. Both systems must acknowledge the user identity.",
+                phase_02: "PHASE 02",
+                proxy_title_2: "Uplink",
+                proxy_status: "/// READY",
+                proxy_target: "TARGET:",
+                proxy_target_val: "API Proxy Tab",
+                proxy_proto: "PROTOCOL:",
+                proxy_proto_val: "Allow LAN Access",
+                proxy_auto: "AUTOSTART:",
+                proxy_auto_val: "Optional",
+                extract_title: "Extraction Required",
+                extract_desc: "Initialize service to generate the access key.",
+                btn_copy: "[COPY]",
+                phase_03: "PHASE 03",
+                env_title_2: "Variables",
+                env_subtitle: "Mapping the Claude bridge to the local operating system kernel.",
+                step_31_label: "STEP 3.1 // LOCATE",
+                step_31_title: "System Search",
+                step_31_desc: "> Press WIN Key <br> > Input \"env\" or \"ortam değişkenleri\" <br> > Select \"Edit environment variables for your account\"",
+                step_32_label: "STEP 3.2 // INITIATE",
+                step_32_title: "Create New Variable",
+                step_32_desc: "Focus on the upper section labeled \"User variables\".<br> Click the button marked [NEW].",
+                var_name: "Variable Name",
+                var_val: "Variable Value",
+                var_paste: "[PASTE YOUR SK-ANT KEY HERE]",
+                auto_title_1: "Alternative Route:",
+                auto_title_2: "Auto-Sync",
+                auto_desc: "Bypass manual configuration if environment permits. Execute \"Sync Now\" within the main tool interface.",
+                auto_btn: "Syncing...",
+                verify_label: "Verification",
+                exec_title: "Execute",
+                term_init: "> Initializing...",
+                term_conn: "> Proxy: CONNECTED [127.0.0.1:8045]",
+                term_auth: "> Authentication: VERIFIED",
+                term_welcome: "> Welcome to Claude Code.",
+                copy_cmd: "COPY CMD",
+                footer_rights: "It was created using artificial intelligence.",
+                toast_msg: "DATA COPIED TO CLIPBOARD",
+                scan_text: "CLICK TO SCAN"
+            },
+            tr: {
+                nav_proto: "Protokol: Aktif",
+                nav_accounts: "Hesaplar",
+                nav_proxy: "Proxy Linki",
+                nav_env: "Ortam Değişkeni",
+                hero_badge: "Sistem Çevrimiçi",
+                hero_title_1: "Yerçekimini",
+                hero_title_2: "Kırın",
+                hero_desc: "Google'ın sağladığı ücretsiz Claude modelleri ile yerel geliştirme ortamınız arasında doğrudan bağlantı kurun.",
+                btn_download: "Aracı İndir",
+                btn_cli: "Claude CLI Edin",
+                phase_01: "AŞAMA 01",
+                auth_title_1: "Kimlik Doğrulama",
+                auth_title_2: "Sekansı",
+                step_01_title: "SİSTEM ENJEKSİYONU",
+                step_01_desc: "Antigravity Tools'u başlatın. 'Add Account' komutunu çalıştırın. Bu, tarayıcı üzerinden OAuth köprüsünü başlatır.",
+                step_02_title: "SENKRONİZASYON DOĞRULAMASI",
+                step_02_desc: "Antigravity (Google Servisi) sayfasına gidin. El sıkışmayı tamamlamak için enjekte edilen hesaplarla tekrar kimlik doğrulayın.",
+                warn_title: "UYARI: KRİTİK ADIM",
+                warn_desc: "İkincil doğrulamayı atlamak API reddine neden olur. Her iki sistem de kullanıcı kimliğini tanımalıdır.",
+                phase_02: "AŞAMA 02",
+                proxy_title_2: "Bağlantısı",
+                proxy_status: "/// HAZIR",
+                proxy_target: "HEDEF:",
+                proxy_target_val: "API Proxy Sekmesi",
+                proxy_proto: "PROTOKOL:",
+                proxy_proto_val: "LAN Erişimine İzin Ver",
+                proxy_auto: "OTO-BAŞLAT:",
+                proxy_auto_val: "İsteğe Bağlı",
+                extract_title: "Çıkarım Gerekli",
+                extract_desc: "Erişim anahtarını oluşturmak için servisi başlatın.",
+                btn_copy: "[KOPYALA]",
+                phase_03: "AŞAMA 03",
+                env_title_2: "Değişkenleri",
+                env_subtitle: "Claude köprüsünü yerel işletim sistemi çekirdeğine haritalama.",
+                step_31_label: "ADIM 3.1 // KONUMLANDIR",
+                step_31_title: "Sistem Araması",
+                step_31_desc: "> WIN Tuşuna basın <br> > 'env' veya 'ortam değişkenleri' yazın <br> > 'Hesabınız için ortam değişkenlerini düzenleyin' seçeneğini seçin",
+                step_32_label: "ADIM 3.2 // BAŞLAT",
+                step_32_title: "Yeni Değişken Oluştur",
+                step_32_desc: "'Kullanıcı değişkenleri' etiketli üst bölüme odaklanın.<br> [YENİ] işaretli butona tıklayın.",
+                var_name: "Değişken Adı",
+                var_val: "Değişken Değeri",
+                var_paste: "[SK-ANT ANAHTARINI BURAYA YAPIŞTIR]",
+                auto_title_1: "Alternatif Rota:",
+                auto_title_2: "Oto-Senk",
+                auto_desc: "Ortam izin veriyorsa manuel yapılandırmayı atlayın. Ana araç arayüzünde 'Şimdi Senkronize Et' komutunu çalıştırın.",
+                auto_btn: "Senkronize Ediliyor...",
+                verify_label: "Doğrulama",
+                exec_title: "Çalıştır",
+                term_init: "> Başlatılıyor...",
+                term_conn: "> Proxy: BAĞLANDI [127.0.0.1:8045]",
+                term_auth: "> Kimlik Doğrulama: DOĞRULANDI",
+                term_welcome: "> Claude Code'a Hoşgeldiniz.",
+                copy_cmd: "CMD KOPYALA",
+                footer_rights: "Yapay zeka ile oluşturuldu.",
+                toast_msg: "VERİ PANOYA KOPYALANDI",
+                scan_text: "TARAMAK İÇİN TIKLA"
+            }
+        };
+
+        let currentLang = 'en';
+
+        function setLanguage(lang) {
+            currentLang = lang;
+            document.getElementById('lang-display').textContent = lang.toUpperCase();
+            
+            document.querySelectorAll('[data-i18n]').forEach(el => {
+                const key = el.getAttribute('data-i18n');
+                if (translations[lang][key]) {
+                    el.innerHTML = translations[lang][key];
+                }
+            });
+
+            document.querySelectorAll('[data-scan-text]').forEach(el => {
+                el.setAttribute('data-scan-text', translations[lang].scan_text);
+            });
+        }
+
+        function toggleLanguage() {
+            setLanguage(currentLang === 'en' ? 'tr' : 'en');
+        }
+
+        function copyToClipboard(text) {
+            const textarea = document.createElement('textarea');
+            textarea.value = text;
+            document.body.appendChild(textarea);
+            textarea.select();
+            document.execCommand('copy');
+            document.body.removeChild(textarea);
+            
+            const toast = document.getElementById('toast');
+            toast.classList.remove('translate-y-32');
+            setTimeout(() => {
+                toast.classList.add('translate-y-32');
+            }, 2500);
+        }
+
+        function openLightbox(src) {
+            const lightbox = document.getElementById('lightbox');
+            const lightboxImg = document.getElementById('lightbox-img');
+            lightboxImg.src = src;
+            lightbox.classList.add('active');
+            document.body.style.overflow = 'hidden';
+        }
+
+        function closeLightbox() {
+            const lightbox = document.getElementById('lightbox');
+            lightbox.classList.remove('active');
+            document.body.style.overflow = 'auto';
+        }
+
+        document.addEventListener('keydown', function(event) {
+            if (event.key === "Escape") closeLightbox();
+        });
+
+        document.addEventListener('DOMContentLoaded', () => {
+            const userLang = navigator.language || navigator.userLanguage;
+            if (userLang.startsWith('tr')) {
+                setLanguage('tr');
+            } else {
+                setLanguage('en');
+            }
+        });
+    </script>
+</body>
+</html>
