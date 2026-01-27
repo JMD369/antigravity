@@ -6,6 +6,10 @@
 
 Bu rehber, **Google'ın sağladığı ücretsiz Claude modellerini** yerel geliştirme ortamınızda Claude CLI ile nasıl kullanacağınızı görselleştirerek anlatır.
 
+<a href="https://conquerorx.github.io/antigravity/" target="_blank">
+  <img src="https://img.shields.io/badge/SİTEYE_GİT-conquerorx.github.io/antigravity-ccff00?style=for-the-badge&logo=rocket&logoColor=white&labelColor=1a1a1a" alt="Antigravity" height="40">
+</a>
+
 ## ✨ Özellikler
 
 * **Cybernetic Tasarım:** "Generic AI" görünümünden uzak, endüstriyel ve teknolojik arayüz.
