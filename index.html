@@ -1,690 +1,387 @@
+
 <!DOCTYPE html>
-<html lang="tr" class="scroll-smooth">
+<html lang="tr">
+
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Antigravity Tools - Guide</title>
-    <script src="https://cdn.tailwindcss.com"></script>
-    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
-    <link rel="preconnect" href="https://fonts.googleapis.com">
-    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=Chakra+Petch:wght@300;400;500;600;700&family=Krona+One&family=Manrope:wght@200;400;600;800&display=swap" rel="stylesheet">
-	<link rel="icon" type="image/png" href="favicon.png" />
-    
-    <script>
-        tailwind.config = {
-            theme: {
-                extend: {
-                    fontFamily: {
-                        sans: ['Manrope', 'sans-serif'],
-                        tech: ['Chakra Petch', 'sans-serif'],
-                        display: ['Krona One', 'sans-serif'],
-                    },
-                    colors: {
-                        void: '#050505',
-                        surface: '#0a0a0a',
-                        acid: '#ccff00',
-                        acidhov: '#b3e600',
-                        dim: '#333333',
-                        subtle: '#888888'
-                    },
-                    backgroundImage: {
-                        'grid-pattern': "linear-gradient(to right, #1a1a1a 1px, transparent 1px), linear-gradient(to bottom, #1a1a1a 1px, transparent 1px)",
-                    },
-                    animation: {
-                        'float': 'float 6s ease-in-out infinite',
-                        'scan': 'scan 4s linear infinite',
-                    },
-                    keyframes: {
-                        float: {
-                            '0%, 100%': { transform: 'translateY(0)' },
-                            '50%': { transform: 'translateY(-20px)' },
-                        },
-                        scan: {
-                            '0%': { transform: 'translateY(-100%)' },
-                            '100%': { transform: 'translateY(100%)' },
-                        }
-                    }
-                }
-            }
-        }
-    </script>
-    <style>
-        body {
-            background-color: #050505;
-            color: #e0e0e0;
-            overflow-x: hidden;
-        }
-        
-        .noise-overlay {
-            position: fixed;
-            top: 0;
-            left: 0;
-            width: 100%;
-            height: 100%;
-            pointer-events: none;
-            z-index: 9999;
-            opacity: 0.03;
-            background: url('data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHdpZHRoPSI1MDAiIGhlaWdodD0iNTAwIj48ZmlsdGVyIGlkPSJub2lzZSI+PGZlVHVyYnVsZW5jZSB0eXBlPSJmcmFjdGFsTm9pc2UiIGJhc2VGcmVxdWVuY3k9IjAuNjUiIG51bU9jdGF2ZXM9IjMiIHN0aXRjaFRpbGVzPSJzdGl0Y2giLz48L2ZpbHRlcj48cmVjdCB3aWR0aD0iMTAwJSIgaGVpZ2h0PSIxMDAlIiBmaWx0ZXI9InVybCgjbm9pc2UpIiBvcGFjaXR5PSIxIi8+PC9zdmc+');
-        }
-
-        .tech-border {
-            position: relative;
-            background: #0a0a0a;
-            border: 1px solid #222;
-        }
-        
-        .tech-border::before, .tech-border::after {
-            content: '';
-            position: absolute;
-            width: 8px;
-            height: 8px;
-            transition: all 0.3s ease;
-        }
-
-        .tech-border::before { top: -1px; left: -1px; border-top: 2px solid #ccff00; border-left: 2px solid #ccff00; }
-        .tech-border::after { bottom: -1px; right: -1px; border-bottom: 2px solid #ccff00; border-right: 2px solid #ccff00; }
-
-        .tech-border:hover::before, .tech-border:hover::after {
-            width: 100%;
-            height: 100%;
-        }
-
-        .glow-text {
-            text-shadow: 0 0 10px rgba(204, 255, 0, 0.3);
-        }
-
-        ::-webkit-scrollbar {
-            width: 10px;
-        }
-        ::-webkit-scrollbar-track {
-            background: #050505;
-            border-left: 1px solid #1a1a1a;
-        }
-        ::-webkit-scrollbar-thumb {
-            background: #333;
-            border: 1px solid #050505;
-        }
-        ::-webkit-scrollbar-thumb:hover {
-            background: #ccff00;
-        }
-
-        .image-zoom-container {
-            position: relative;
-            overflow: hidden;
-            border: 1px solid #333;
-            cursor: zoom-in;
-        }
-        
-        .image-zoom-container::after {
-            content: attr(data-scan-text);
-            position: absolute;
-            bottom: 0;
-            right: 0;
-            background: #ccff00;
-            color: #000;
-            font-family: 'Chakra Petch', sans-serif;
-            font-weight: 700;
-            font-size: 10px;
-            padding: 4px 8px;
-            transform: translateY(100%);
-            transition: transform 0.2s ease;
-        }
-
-        .image-zoom-container:hover::after {
-            transform: translateY(0);
-        }
-
-        .image-zoom-container:hover img {
-            transform: scale(1.05);
-            filter: grayscale(0%);
-        }
-
-        .image-zoom-container img {
-            transition: transform 0.5s cubic-bezier(0.25, 0.46, 0.45, 0.94), filter 0.3s;
-            filter: grayscale(40%);
-        }
-
-        .scan-line {
-            position: absolute;
-            top: 0;
-            left: 0;
-            width: 100%;
-            height: 2px;
-            background: rgba(204, 255, 0, 0.5);
-            box-shadow: 0 0 10px #ccff00;
-            z-index: 10;
-            pointer-events: none;
-            opacity: 0;
-        }
-
-        .image-zoom-container:hover .scan-line {
-            opacity: 1;
-            animation: scan 2s linear infinite;
-        }
-
-        #lightbox {
-            display: none;
-            position: fixed;
-            inset: 0;
-            background: rgba(5, 5, 5, 0.95);
-            backdrop-filter: blur(10px);
-            z-index: 10000;
-            justify-content: center;
-            align-items: center;
-            cursor: zoom-out;
-        }
-        
-        #lightbox.active { display: flex; animation: fadeIn 0.3s forwards; }
-        
-        @keyframes fadeIn { from { opacity: 0; } to { opacity: 1; } }
-
-        .glitch-hover:hover {
-            animation: glitch 0.3s cubic-bezier(.25, .46, .45, .94) both infinite;
-        }
-
-        @keyframes glitch {
-            0% { transform: translate(0) }
-            20% { transform: translate(-2px, 2px) }
-            40% { transform: translate(-2px, -2px) }
-            60% { transform: translate(2px, 2px) }
-            80% { transform: translate(2px, -2px) }
-            100% { transform: translate(0) }
-        }
-    </style>
+    <title>Futbol Analiz 1905 | Özel Prompt Merkezi</title>
+    <link
+        href="https://fonts.googleapis.com/css2?family=Oswald:wght@400;600;700&family=Inter:wght@300;400;600&display=swap"
+        rel="stylesheet">
+    <link rel="stylesheet" href="style.css?v=canliskor_v1">
+    <script src="https://cdn.jsdelivr.net/npm/canvas-confetti@1.6.0/dist/confetti.browser.min.js"></script>
 </head>
-<body class="selection:bg-acid selection:text-black">
 
-    <div class="noise-overlay"></div>
-    <div class="fixed inset-0 bg-grid-pattern bg-[length:40px_40px] opacity-[0.07] pointer-events-none z-0"></div>
-
-    <nav class="fixed w-full z-50 border-b border-dim bg-void/90 backdrop-blur-md">
-        <div class="max-w-7xl mx-auto px-4 sm:px-6 h-16 sm:h-20 flex items-center justify-between">
-            <div class="flex items-center gap-3 sm:gap-4">
-                <div class="w-8 h-8 sm:w-10 sm:h-10 border border-acid bg-acid/10 flex items-center justify-center flex-shrink-0">
-                    <i class="fa-solid fa-rocket text-acid text-lg sm:text-xl"></i>
-                </div>
-                <div class="flex flex-col">
-                    <span class="font-display font-bold text-base sm:text-lg tracking-tighter uppercase text-white">Antigravity</span>
-                    <span class="font-tech text-[10px] sm:text-xs text-acid tracking-[0.2em] uppercase" data-i18n="nav_proto">Protocol: Active</span>
-                </div>
-            </div>
-            
-            <div class="flex items-center gap-8">
-                <div class="hidden md:flex items-center gap-8 font-tech text-sm tracking-widest uppercase">
-                    <a href="#hesap" class="text-subtle hover:text-acid transition-colors duration-300 decoration-0 relative group">
-                        <span class="mr-2 text-acid opacity-50">01</span> <span data-i18n="nav_accounts">Accounts</span>
-                        <span class="absolute -bottom-2 left-0 w-0 h-[1px] bg-acid transition-all duration-300 group-hover:w-full"></span>
-                    </a>
-                    <a href="#proxy" class="text-subtle hover:text-acid transition-colors duration-300 decoration-0 relative group">
-                        <span class="mr-2 text-acid opacity-50">02</span> <span data-i18n="nav_proxy">Proxy Link</span>
-                        <span class="absolute -bottom-2 left-0 w-0 h-[1px] bg-acid transition-all duration-300 group-hover:w-full"></span>
-                    </a>
-                    <a href="#windows" class="text-subtle hover:text-acid transition-colors duration-300 decoration-0 relative group">
-                        <span class="mr-2 text-acid opacity-50">03</span> <span data-i18n="nav_env">Environment</span>
-                        <span class="absolute -bottom-2 left-0 w-0 h-[1px] bg-acid transition-all duration-300 group-hover:w-full"></span>
-                    </a>
-                </div>
-                
-                <button onclick="toggleLanguage()" class="font-tech text-xs font-bold border border-dim px-2 py-1 sm:px-3 sm:py-1 hover:border-acid hover:text-acid transition-all flex items-center gap-2">
-                    <i class="fa-solid fa-globe"></i>
-                    <span id="lang-display">TR</span>
-                </button>
-            </div>
+<body>
+    <canvas id="confetti-canvas"></canvas>
+    
+    <!-- 🛰️ CANLI HABER & SKOR BANDI -->
+    <div class="news-ticker">
+        <div class="ticker-wrapper" id="tickerWrapper">
+            <span class="ticker-item">📡 Canlı Skor Veri Merkezi Yükleniyor...</span>
         </div>
-    </nav>
+    </div>
 
-    <header class="relative pt-32 sm:pt-40 pb-16 sm:pb-24 px-4 sm:px-6 overflow-hidden border-b border-dim">
-        <div class="max-w-7xl mx-auto relative z-10">
-            <div class="flex flex-col md:flex-row items-end justify-between gap-8 md:gap-12">
-                <div class="flex-1 w-full">
-                    <div class="inline-flex items-center gap-2 px-3 py-1 mb-6 border border-acid/30 bg-acid/5 text-acid font-tech text-xs tracking-widest uppercase">
-                        <span class="w-2 h-2 bg-acid rounded-none animate-pulse"></span>
-                        <span data-i18n="hero_badge">System Online</span>
+    <div class="container">
+        <header style="display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 15px;">
+            <div>
+                <div class="logo">
+                    <span class="yellow">FUTBOL ANALİZ</span> <span class="red">1905</span>
+                </div>
+                <p class="subtitle">Ultra Prompt Merkezi V1.0</p>
+            </div>
+            <div style="display: flex; gap: 10px; flex-wrap: wrap; justify-content: flex-end;">
+                <a href="https://www.youtube.com/@FutbolAnaliz1905" id="youtubeLink" target="_blank"
+                    class="btn-generate"
+                    style="background:#ff0000; text-decoration:none; margin:0; padding: 0.6rem 1.2rem; font-size: 0.85rem; display: flex; align-items: center; gap: 8px;">
+                    <img src="https://upload.wikimedia.org/wikipedia/commons/e/ef/Youtube_logo.png"
+                        style="height:15px; filter: brightness(10);">
+                    YOUTUBE KANALIM
+                </a>
+                <a href="https://notebooklm.google.com/" target="_blank" class="btn-generate"
+                    style="background:#4285f4; text-decoration:none; margin:0; padding: 0.6rem 1.2rem; font-size: 0.85rem; display: flex; align-items: center; gap: 8px;">
+                    <img src="https://www.gstatic.com/images/branding/product/2x/notebooklm_96dp.png" 
+                        style="height:18px; filter: brightness(1.2);">
+                    NOTEBOOKLM GİT
+                </a>
+                <a href="https://www.yenirona.com/login" target="_blank" class="btn-generate"
+                    style="background:#28a745; text-decoration:none; margin:0; padding: 0.6rem 1.2rem; font-size: 0.85rem; display: flex; align-items: center; gap: 8px;">
+                    <span style="font-size: 1.1rem;">💎</span>
+                    YENIRONA GİRİŞ
+                </a>
+                <button class="btn-clear" onclick="toggleModal('standingsModal', true)"
+                    style="margin:0; border: 1px solid var(--gs-yellow); color: var(--gs-yellow); font-size: 0.85rem;">📊 VERİ MERKEZİ</button>
+            </div>
+        </header>
+
+        <div class="grid-layout">
+            <div class="input-section glass-panel">
+                <h2>🛰️ Maç Verileri Formu</h2>
+                <form id="promptForm">
+                    <div class="form-group">
+                        <label for="teams">Müsabaka ve Skor (Örn: Galatasaray 3 - 1 Fenerbahçe)</label>
+                        <input type="text" id="teams" placeholder="Hangi maç ve skor..." required>
                     </div>
-                    <h1 class="font-display text-4xl sm:text-5xl md:text-7xl lg:text-8xl leading-[0.9] text-white uppercase mb-6 sm:mb-8 break-words">
-                        <span data-i18n="hero_title_1">Break The</span> <br>
-                        <span class="text-transparent bg-clip-text bg-gradient-to-r from-acid to-white/50" data-i18n="hero_title_2">Gravity</span>
-                    </h1>
-                    <p class="font-sans text-base sm:text-xl text-subtle max-w-xl border-l border-acid/50 pl-4 sm:pl-6 py-2" data-i18n="hero_desc">
-                        Initialize direct uplink between Google-provided free Claude models and your local development environment.
+
+                    <div class="form-group">
+                        <label for="tactics">Taktiksel Odak (Opsiyonel)</label>
+                        <input type="text" id="tactics" placeholder="Örn: Sané'nin hızı, İlkay'ın asist yaptığı seçenek...">
+                    </div>
+
+                    <div class="form-group">
+                        <label for="tone">Anlatım Tarzı</label>
+                        <select id="tone">
+                            <option value="Deli Fişek">🔥 Deli Fişek (Coşkulu)</option>
+                            <option value="Profesör">🧠 Profesör (Akademik)</option>
+                            <option value="Destansı">⚔️ Destansı (Epik)</option>
+                            <option value="Hakem" selected>👨‍⚖️ Hakem (Tarafsız)</option>
+                        </select>
+                    </div>
+
+                    <div class="form-group" style="position: relative; margin-top: 1rem;">
+                        <div
+                            style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 0.6rem;">
+                            <label for="sources" style="margin-bottom: 0;">Kaynak Metin / Analiz Notları (Buraya Yapıştırın)</label>
+                            <button class="btn-copy" type="button" onclick="copyToClipboard('sources', this)"
+                                style="padding: 0.2rem 0.6rem; font-size: 0.75rem;">Kopyala</button>
+                        </div>
+                        <textarea id="sources"
+                            placeholder="Örn: Maç sonu istatistikleri, köşe yazıları veya kendi maç notlarınız... Yapay zeka bu verileri okuyup kendi futbol bilgisiyle analiz edecek!"
+                            style="min-height: 180px;"></textarea>
+                    </div>
+
+                    <div style="display: flex; flex-direction: column; gap: 10px; margin-top: 15px;">
+                        <button type="submit" class="btn-generate">🚀 PROMPTLARI ÜRET (ANALİZİ BAŞLAT)</button>
+                        <div style="display: flex; gap: 10px;">
+                            <button type="button" id="magicButton" class="btn-magic" style="flex: 2; margin-top: 0;">🪄 BANA BİR SÜRPRİZ YAP! (Efsane Doldur)</button>
+                            <button type="button" onclick="document.getElementById('promptForm').reset()"
+                                class="btn-clear" style="flex: 1;">🧹 TEMİZLE</button>
+                        </div>
+                    </div>
+                </form>
+
+                <!-- 📊 2026 SÜPER LİG PUAN DURUMU -->
+                <div class="glass-panel standings-panel" style="margin-top: 2rem;">
+                    <div class="panel-header">
+                        <h2 style="font-size: 1.2rem;"><span class="yellow">2026</span> SEZONU PUAN DURUMU</h2>
+                        <span class="badge" style="background: var(--gs-red); color: #fff;">CANLI</span>
+                    </div>
+                    <table class="table-standings" style="cursor: pointer;"
+                        onclick="toggleModal('standingsModal', true)"
+                        title="Detaylı Puan Durumu ve Fikstür İçin Tıkla!">
+                        <thead>
+                            <tr>
+                                <th>SIRA</th>
+                                <th>TAKIM</th>
+                                <th>O</th>
+                                <th>G</th>
+                                <th>P</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <tr class="gs-row">
+                                <td>1</td>
+                                <td>🦁 Galatasaray</td>
+                                <td>27</td>
+                                <td>20</td>
+                                <td>64</td>
+                            </tr>
+                            <tr>
+                                <td>2</td>
+                                <td>🟡 Fenerbahçe</td>
+                                <td>28</td>
+                                <td>20</td>
+                                <td>63</td>
+                            </tr>
+                            <tr>
+                                <td>3</td>
+                                <td>🔵 Trabzonspor</td>
+                                <td>28</td>
+                                <td>19</td>
+                                <td>63</td>
+                            </tr>
+                        </tbody>
+                    </table>
+                    <p style="font-size: 0.7rem; color: var(--gs-yellow); margin-top: 1rem; text-align: center; font-weight: 700; cursor: pointer;"
+                        onclick="toggleModal('standingsModal', true)">
+                        👉 Detaylı Sıralama ve Fikstür İçin Tıklayın
                     </p>
                 </div>
-                
-                <div class="flex flex-col gap-4 w-full md:w-auto">
-                    <a href="https://github.com/lbjlaq/Antigravity-Manager/releases/latest" target="_blank" class="tech-border bg-surface text-white px-6 py-4 sm:px-8 sm:py-5 font-tech font-bold uppercase tracking-wider text-xs sm:text-sm flex items-center justify-between gap-6 group hover:bg-white hover:text-black transition-colors w-full md:w-auto">
-                        <span data-i18n="btn_download">Initialize Tool</span>
-                        <i class="fa-solid fa-download text-acid group-hover:text-black transition-colors"></i>
-                    </a>
-                    <a href="https://claude.com/product/claude-code" target="_blank" class="border border-dim text-subtle px-6 py-4 sm:px-8 sm:py-5 font-tech font-bold uppercase tracking-wider text-xs sm:text-sm flex items-center justify-between gap-6 hover:border-white hover:text-white transition-all w-full md:w-auto">
-                        <span data-i18n="btn_cli">Get Claude CLI</span>
-                        <i class="fa-solid fa-terminal"></i>
-                    </a>
+
+                <!-- ⚽ CANLI SKOR MERKEZİ (SIDEBAR) -->
+                <div class="glass-panel standings-panel" style="margin-top: 2rem; border-color: rgba(40, 167, 69, 0.3);">
+                    <div class="panel-header">
+                        <h2 style="font-size: 1.2rem; color: #28a745;">⚽ CANLI SKORLAR</h2>
+                        <div class="live-indicator">
+                            <span class="live-dot"></span>
+                            <span>LIVE</span>
+                        </div>
+                    </div>
+                    <div id="sidebarLiveScores" style="display: flex; flex-direction: column; gap: 10px; margin-top: 10px;">
+                        <div class="score-card gs-match" style="padding: 0.8rem; margin-bottom: 0;">
+                            <div class="team-name" style="font-size: 0.9rem;">Göztepe - GS</div>
+                            <div class="match-score" style="font-size: 1.1rem; min-width: 50px;">vs</div>
+                            <div class="match-status" style="font-size: 0.65rem;">YARIN</div>
+                        </div>
+                    </div>
+                    <button class="btn-magic" onclick="toggleModal('standingsModal', true)" 
+                            style="margin-top: 1rem; padding: 0.6rem; font-size: 0.85rem; border-style: solid; border-width: 1px;">
+                        TÜM SKORLARI GÖR
+                    </button>
+                </div>
+            </div>
+
+            <div class="output-section">
+                <!-- 📸 GÖRSEL & VİDEO PROMPTU -->
+                <div class="glass-panel output-panel">
+                    <div class="panel-header">
+                        <h2>📸 Görsel & Video Promptu</h2>
+                        <button class="btn-copy" type="button" onclick="copyToClipboard('visionPrompt', this)">Kopyala</button>
+                    </div>
+                    <p class="helper-text">Midjourney, Luma veya diğer yapay zekalar için en gerçekçi (İngilizce) stil.</p>
+                    <textarea id="visionPrompt" readonly placeholder="Formu doldurunca ultra görsel promptu burada belirecek..."></textarea>
+                </div>
+
+                <!-- 📘 NOTEBOOKLM ULTRA PROMPT MERKEZİ (6 UZMAN MODÜL) -->
+                <div class="glass-panel output-panel"
+                    style="background: linear-gradient(135deg, rgba(169, 4, 50, 0.2), rgba(0, 0, 0, 0.4)); border: 1px solid rgba(252, 202, 47, 0.3); margin-top: 2rem;">
+                    <div class="panel-header">
+                        <h2>📘 NotebookLM Ultra Prompt Merkezi</h2>
+                    </div>
+                    <p class="helper-text">Ultra-realistic player faces, cinematic footage and script configs for NotebookLM.</p>
+
+                    <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 1rem; margin-top: 1rem;">
+                        <div class="mini-panel">
+                            <div class="mini-header">
+                                <span>1. Sohbeti Yapılandırın</span>
+                                <button class="btn-copy-mini" onclick="copyToClipboard('nbConfig', this)">📋</button>
+                            </div>
+                            <textarea id="nbConfig" readonly placeholder="NotebookLM Configuration Prompt..."></textarea>
+                        </div>
+                        <div class="mini-panel">
+                            <div class="mini-header">
+                                <span>2. Sohbet (Analiz)</span>
+                                <button class="btn-copy-mini" onclick="copyToClipboard('nbChat', this)">📋</button>
+                            </div>
+                            <textarea id="nbChat" readonly placeholder="NotebookLM Chat Prompt..."></textarea>
+                        </div>
+                        <div class="mini-panel">
+                            <div class="mini-header">
+                                <span>3. İnfografiği Özelleştir</span>
+                                <button class="btn-copy-mini" onclick="copyToClipboard('nbInfo', this)">📋</button>
+                            </div>
+                            <textarea id="nbInfo" readonly placeholder="Infographic Customization Prompt..."></textarea>
+                        </div>
+                        <div class="mini-panel">
+                            <div class="mini-header">
+                                <span>4. Slayt Sunusu</span>
+                                <button class="btn-copy-mini" onclick="copyToClipboard('nbSlide', this)">📋</button>
+                            </div>
+                            <textarea id="nbSlide" readonly placeholder="Slide Presentation Prompt..."></textarea>
+                        </div>
+                        <div class="mini-panel">
+                            <div class="mini-header">
+                                <span>5. Videolu Özet</span>
+                                <button class="btn-copy-mini" onclick="copyToClipboard('nbVideo', this)">📋</button>
+                            </div>
+                            <textarea id="nbVideo" readonly placeholder="Video Summary Customization Prompt..."></textarea>
+                        </div>
+                        <div class="mini-panel">
+                            <div class="mini-header">
+                                <span>6. Anlatım (Seslendirme)</span>
+                                <button class="btn-copy-mini" onclick="copyToClipboard('scriptPrompt', this)">📋</button>
+                            </div>
+                            <textarea id="scriptPrompt" readonly placeholder="Voiceover Script Prompt..."></textarea>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- 📜 NOTEBOOKLM ALTIN KAYNAK (GOLDEN SOURCE) MERKEZİ -->
+                <div class="glass-panel output-panel golden-source-panel"
+                    style="margin-top: 2rem; border: 2px solid var(--gs-yellow); background: linear-gradient(135deg, rgba(252, 202, 47, 0.1), rgba(0, 0, 0, 0.6));">
+                    <div class="panel-header">
+                        <h2>📜 NotebookLM Altın Kaynak (Golden Source) <span class="badge"
+                                style="background:var(--gs-yellow);color:#000;">ZİRVE VERİ</span></h2>
+                        <button class="btn-copy" type="button" onclick="copyToClipboard('goldenSource', this)"
+                            style="background:var(--gs-yellow); color:#000;">TÜMÜNÜ KOPYALA</button>
+                    </div>
+                    <p class="helper-text">NotebookLM'e "Kaynak" olarak vereceğin; puan durumu, haberler ve analizin harmanlandığı dev döküman!</p>
+                    <textarea id="goldenSource" readonly
+                        placeholder="NotebookLM için hazırlanan 'Altın Kaynak' dökümanı burada belirecek..."
+                        style="height: 250px; font-size: 0.9rem; line-height: 1.6; color: #fff; border-top: 1px solid rgba(252, 202, 47, 0.3);"></textarea>
                 </div>
             </div>
         </div>
-        
-        <div class="absolute right-0 top-1/2 -translate-y-1/2 opacity-10 font-display text-[8rem] sm:text-[12rem] md:text-[20rem] text-white pointer-events-none whitespace-nowrap select-none">
-            AG-01
-        </div>
-    </header>
 
-    <main>
-        <section id="hesap" class="py-16 sm:py-24 px-4 sm:px-6 border-b border-dim relative">
-            <div class="absolute top-0 left-0 bg-acid text-black font-tech text-xs font-bold px-3 py-1" data-i18n="phase_01">PHASE 01</div>
-            <div class="max-w-7xl mx-auto">
-                <div class="grid lg:grid-cols-2 gap-12 lg:gap-16 items-start">
-                    <div class="space-y-8 sm:space-y-12">
-                        <h2 class="font-display text-3xl sm:text-4xl text-white uppercase">
-                            <span data-i18n="auth_title_1">Authentication</span> <br>
-                            <span class="text-acid" data-i18n="auth_title_2">Sequence</span>
-                        </h2>
-                        
-                        <div class="space-y-6 sm:space-y-8">
-                            <div class="group">
-                                <h3 class="font-tech text-acid text-base sm:text-lg mb-2 flex items-center gap-3">
-                                    <span class="w-6 h-6 border border-acid flex items-center justify-center text-xs flex-shrink-0">01</span>
-                                    <span data-i18n="step_01_title">SYSTEM INJECTION</span>
-                                </h3>
-                                <p class="text-subtle text-sm sm:text-base pl-9 border-l border-dim group-hover:border-acid/50 transition-colors" data-i18n="step_01_desc">
-                                    Launch Antigravity Tools. Execute "Add Account". This initiates the OAuth bridge via browser.
-                                </p>
-                            </div>
-                            
-                            <div class="group">
-                                <h3 class="font-tech text-acid text-base sm:text-lg mb-2 flex items-center gap-3">
-                                    <span class="w-6 h-6 border border-acid flex items-center justify-center text-xs flex-shrink-0">02</span>
-                                    <span data-i18n="step_02_title">SYNC VERIFICATION</span>
-                                </h3>
-                                <p class="text-subtle text-sm sm:text-base pl-9 border-l border-dim group-hover:border-acid/50 transition-colors" data-i18n="step_02_desc">
-                                    Navigate to Antigravity (Google Service). Re-authenticate with the injected accounts to finalize the handshake.
-                                </p>
-                            </div>
+        <!-- 🤖 YAPAY ZEKA SOHBET MODÜLÜ -->
+        <div class="glass-panel" style="margin-top: 2.5rem; padding: 2rem;">
+            <div class="panel-header" style="flex-wrap: wrap; gap: 1rem;">
+                <h2 style="margin-bottom: 0;">🧠 Futbol Dehası AI ile SINIRSIZ Sohbet</h2>
+            </div>
 
-                            <div class="border border-red-900/50 bg-red-900/10 p-4 sm:p-6 flex items-start gap-4 mt-6 sm:mt-8">
-                                <i class="fa-solid fa-triangle-exclamation text-red-500 mt-1 flex-shrink-0"></i>
-                                <div class="text-xs sm:text-sm font-mono text-red-200">
-                                    <span class="block font-bold mb-1" data-i18n="warn_title">WARNING: CRITICAL STEP</span>
-                                    <span data-i18n="warn_desc">Skipping secondary verification will result in API refusal. Both systems must acknowledge the user identity.</span>
-                                </div>
-                            </div>
-                        </div>
-                    </div>
-
-                    <div class="image-zoom-container bg-surface w-full" onclick="openLightbox(this.querySelector('img').src)" data-scan-text="CLICK TO SCAN">
-                        <div class="scan-line"></div>
-                        <img src="image_84ffd0.png" alt="Interface" class="w-full h-auto">
-                    </div>
+            <div id="chatBox" class="chat-box">
+                <div class="chat-msg ai-msg">
+                    <strong>Futbol Dehası:</strong> Selam Aslan! 🦁 Senin için **Premium İçerik Paketi**'ni yükledim. Youtube kanalın için analizler ve spiker metinleri üretebilirim. **FX Atmosfer Butonları** ile coşkuyu patlat!
                 </div>
             </div>
-        </section>
 
-        <section id="proxy" class="py-16 sm:py-24 px-4 sm:px-6 border-b border-dim bg-surface/30 relative">
-            <div class="absolute top-0 left-0 bg-white text-black font-tech text-xs font-bold px-3 py-1" data-i18n="phase_02">PHASE 02</div>
-            <div class="max-w-7xl mx-auto">
-                <div class="grid lg:grid-cols-2 gap-12 lg:gap-16 items-center">
-                    <div class="image-zoom-container order-2 lg:order-1 w-full" onclick="openLightbox(this.querySelector('img').src)" data-scan-text="CLICK TO SCAN">
-                        <div class="scan-line"></div>
-                        <img src="antigravity_tools_api_ve_otomatik-baslatma.png" alt="Proxy Config" class="w-full h-auto">
-                    </div>
-                    
-                    <div class="order-1 lg:order-2 space-y-8 sm:space-y-10">
-                        <div class="flex items-end gap-4 border-b border-acid/20 pb-4">
-                            <h2 class="font-display text-3xl sm:text-4xl text-white uppercase">Proxy <span class="text-outline text-transparent stroke-white" style="-webkit-text-stroke: 1px white;" data-i18n="proxy_title_2">Uplink</span></h2>
-                            <span class="font-mono text-acid text-xs sm:text-sm mb-2 blink" data-i18n="proxy_status">/// READY</span>
-                        </div>
-
-                        <ul class="space-y-4 sm:space-y-6 font-mono text-xs sm:text-sm text-subtle">
-                            <li class="flex items-start gap-4">
-                                <i class="fa-regular fa-square-check text-acid mt-1 flex-shrink-0"></i>
-                                <span><span data-i18n="proxy_target">TARGET:</span> <strong class="text-white" data-i18n="proxy_target_val">API Proxy Tab</strong></span>
-                            </li>
-                            <li class="flex items-start gap-4">
-                                <i class="fa-regular fa-square-check text-acid mt-1 flex-shrink-0"></i>
-                                <span><span data-i18n="proxy_proto">PROTOCOL:</span> <strong class="text-white" data-i18n="proxy_proto_val">Allow LAN Access</strong> [ENABLED]</span>
-                            </li>
-                            <li class="flex items-start gap-4">
-                                <i class="fa-regular fa-square text-subtle mt-1 flex-shrink-0"></i>
-                                <span><span data-i18n="proxy_auto">AUTOSTART:</span> <strong class="text-white" data-i18n="proxy_auto_val">Optional</strong></span>
-                            </li>
-                        </ul>
-
-                        <div class="p-5 sm:p-6 border border-acid bg-acid/5 relative overflow-hidden">
-                            <div class="absolute top-0 right-0 p-2 opacity-20">
-                                <i class="fa-solid fa-key text-4xl"></i>
-                            </div>
-                            <h4 class="font-tech text-acid font-bold uppercase mb-2" data-i18n="extract_title">Extraction Required</h4>
-                            <p class="text-xs sm:text-sm text-white mb-4" data-i18n="extract_desc">Initialize service to generate the access key.</p>
-                            <div class="bg-black border border-dim p-3 font-mono text-[10px] sm:text-xs text-subtle flex flex-wrap justify-between items-center gap-2">
-                                <span class="break-all">sk-ant-4829...</span>
-                                <span class="text-acid flex-shrink-0" data-i18n="btn_copy">[COPY]</span>
-                            </div>
-                        </div>
-                    </div>
-                </div>
+            <!-- 🏟️ ATMOSFER SES BUTONLARI -->
+            <div class="atmosphere-fx">
+                <button onclick="playFX('lion')" class="fx-btn" title="Aslan Kükremesi (Efekt)">🦁 KÜKRE!</button>
+                <button onclick="playFX('stadium')" class="fx-btn" title="Stadyum Coşkusu (Efekt)">🏟️ COŞKU!</button>
+                <button onclick="playFX('goal')" class="fx-btn" title="GOL Çığlığı! (Efekt)">⚽ GOL!</button>
+                <button onclick="playFX('victory')" class="fx-btn" title="Kupa Marşı (Melodi)">🏆 ŞAMPİYON!</button>
             </div>
-        </section>
 
-        <section id="windows" class="py-16 sm:py-24 px-4 sm:px-6 border-b border-dim relative">
-            <div class="absolute top-0 left-0 bg-acid text-black font-tech text-xs font-bold px-3 py-1" data-i18n="phase_03">PHASE 03</div>
-            <div class="max-w-7xl mx-auto space-y-16 sm:space-y-24">
-                
-                <div class="text-center max-w-3xl mx-auto">
-                    <h2 class="font-display text-3xl sm:text-4xl md:text-5xl text-white uppercase mb-4 sm:mb-6">Environment <br> <span class="text-acid" data-i18n="env_title_2">Variables</span></h2>
-                    <p class="font-mono text-subtle text-sm sm:text-base" data-i18n="env_subtitle">Mapping the Claude bridge to the local operating system kernel.</p>
+            <div
+                style="display: flex; flex-direction: column; gap: 0.5rem; margin-top: 1rem; border-top: 1px solid rgba(255,255,255,0.1); padding-top: 1rem;">
+                <label
+                    style="color:var(--gs-yellow); display:flex; align-items:center; gap:10px; cursor:pointer; font-size:0.95rem; font-weight:600; width:fit-content;">
+                    <input type="checkbox" id="voiceToggle" style="width: 20px; height: 20px; accent-color: var(--gs-red);">
+                    🔊 AI Asistanı Yanıtları Sesli Okusun!
+                </label>
+                <div style="display: flex; gap: 1rem;">
+                    <button id="micBtn" class="btn-generate"
+                        style="background: rgba(255,255,255,0.05); border: 1px solid var(--gs-red); margin-top: 0; width: auto; padding: 0 1.5rem; font-size: 1.5rem; border-radius: 8px; cursor: pointer; transition: 0.2s;"
+                        title="Mikrofona Tıkla, Konuş!">🎙️</button>
+                    <input type="text" id="chatInput"
+                        placeholder="Dehaya sor, analiz etsin..."
+                        style="flex: 1; border-radius: 8px; background: rgba(0,0,0,0.4); border: 1px solid rgba(255,255,255,0.1); padding: 1rem; color: #fff;">
+                    <button id="chatSendBtn" class="btn-generate"
+                        style="margin-top: 0; width: auto; padding: 0 2rem; border-radius: 8px;">GÖNDER</button>
                 </div>
-
-                <div class="grid lg:grid-cols-2 gap-8 sm:gap-12 items-center border border-dim p-1">
-                    <div class="p-5 sm:p-8">
-                        <div class="font-tech text-acid text-xs sm:text-sm tracking-widest mb-4" data-i18n="step_31_label">STEP 3.1 // LOCATE</div>
-                        <h3 class="font-sans font-bold text-xl sm:text-2xl text-white mb-4" data-i18n="step_31_title">System Search</h3>
-                        <p class="text-subtle font-mono text-xs sm:text-sm mb-6" data-i18n="step_31_desc">
-                            > Press WIN Key <br>
-                            > Input "env" or "ortam değişkenleri" <br>
-                            > Select "Edit environment variables for your account"
-                        </p>
-                    </div>
-                    <div class="image-zoom-container h-48 sm:h-full w-full" onclick="openLightbox(this.querySelector('img').src)" data-scan-text="CLICK TO SCAN">
-                        <div class="scan-line"></div>
-                        <img src="baslat_ortam-degiskenleri.png" alt="Search" class="w-full h-full object-cover">
-                    </div>
-                </div>
-
-                <div class="grid lg:grid-cols-2 gap-8 sm:gap-12 items-center border border-dim p-1">
-                    <div class="image-zoom-container h-full order-2 lg:order-1 w-full" onclick="openLightbox(this.querySelector('img').src)" data-scan-text="CLICK TO SCAN">
-                        <div class="scan-line"></div>
-                        <img src="ortam-degiskenleri_buton.png" alt="Variables Window" class="w-full h-full object-cover">
-                    </div>
-                    <div class="p-5 sm:p-8 order-1 lg:order-2">
-                        <div class="font-tech text-acid text-xs sm:text-sm tracking-widest mb-4" data-i18n="step_32_label">STEP 3.2 // INITIATE</div>
-                        <h3 class="font-sans font-bold text-xl sm:text-2xl text-white mb-4" data-i18n="step_32_title">Create New Variable</h3>
-                        <p class="text-subtle font-mono text-xs sm:text-sm mb-6" data-i18n="step_32_desc">
-                            Focus on the upper section labeled "User variables".<br>
-                            Click the button marked [NEW].
-                        </p>
-                        <div class="mt-4 image-zoom-container w-full sm:w-1/2 border border-dim" onclick="openLightbox(this.querySelector('img').src)" data-scan-text="CLICK TO SCAN">
-                             <img src="ortam-degiskenleri_yeni_butonu.png" alt="New Button" class="w-full">
-                        </div>
-                    </div>
-                </div>
-
-                <div class="grid md:grid-cols-2 gap-6 sm:gap-8">
-                    <div class="bg-surface border border-dim p-5 sm:p-8 relative overflow-hidden group hover:border-acid transition-colors">
-                        <div class="absolute top-0 right-0 bg-dim text-white text-[10px] font-mono px-2 py-1 group-hover:bg-acid group-hover:text-black">VAR_01</div>
-                        <label class="block font-tech text-subtle text-xs uppercase tracking-widest mb-2" data-i18n="var_name">Variable Name</label>
-                        <div class="flex items-center justify-between bg-void border border-dim p-3 mb-6">
-                            <code class="text-acid font-mono text-xs sm:text-sm break-all">ANTHROPIC_API_KEY</code>
-                            <button onclick="copyToClipboard('ANTHROPIC_API_KEY')" class="text-subtle hover:text-white ml-2"><i class="fa-regular fa-copy"></i></button>
-                        </div>
-                        <label class="block font-tech text-subtle text-xs uppercase tracking-widest mb-2" data-i18n="var_val">Variable Value</label>
-                        <div class="bg-void border border-dim p-3">
-                            <code class="text-gray-500 font-mono text-xs break-all" data-i18n="var_paste">[PASTE YOUR SK-ANT KEY HERE]</code>
-                        </div>
-                    </div>
-
-                    <div class="bg-surface border border-dim p-5 sm:p-8 relative overflow-hidden group hover:border-acid transition-colors">
-                        <div class="absolute top-0 right-0 bg-dim text-white text-[10px] font-mono px-2 py-1 group-hover:bg-acid group-hover:text-black">VAR_02</div>
-                        <label class="block font-tech text-subtle text-xs uppercase tracking-widest mb-2" data-i18n="var_name">Variable Name</label>
-                        <div class="flex items-center justify-between bg-void border border-dim p-3 mb-6">
-                            <code class="text-acid font-mono text-xs sm:text-sm break-all">ANTHROPIC_BASE_URL</code>
-                            <button onclick="copyToClipboard('ANTHROPIC_BASE_URL')" class="text-subtle hover:text-white ml-2"><i class="fa-regular fa-copy"></i></button>
-                        </div>
-                        <label class="block font-tech text-subtle text-xs uppercase tracking-widest mb-2" data-i18n="var_val">Variable Value</label>
-                        <div class="flex items-center justify-between bg-void border border-dim p-3">
-                            <code class="text-white font-mono text-xs sm:text-sm break-all">http://127.0.0.1:8045</code>
-                            <button onclick="copyToClipboard('http://127.0.0.1:8045')" class="text-subtle hover:text-white ml-2"><i class="fa-regular fa-copy"></i></button>
-                        </div>
-                    </div>
-                </div>
-
-            </div>
-        </section>
-
-        <section class="py-16 sm:py-24 px-4 sm:px-6 border-b border-dim bg-acid/5">
-            <div class="max-w-4xl mx-auto text-center">
-                <h2 class="font-display text-xl sm:text-2xl text-white mb-6 sm:mb-8">
-                    <span data-i18n="auto_title_1">Alternative Route:</span> <span class="text-acid" data-i18n="auto_title_2">Auto-Sync</span>
-                </h2>
-                <div class="inline-block p-[1px] bg-gradient-to-r from-transparent via-acid to-transparent w-full max-w-lg">
-                    <div class="bg-black p-6 sm:p-8">
-                        <p class="font-mono text-subtle text-xs sm:text-sm mb-6" data-i18n="auto_desc">
-                            Bypass manual configuration if environment permits. Execute "Sync Now" within the main tool interface.
-                        </p>
-                        <button class="bg-dim text-subtle px-6 py-3 sm:px-8 font-tech text-[10px] sm:text-xs uppercase tracking-[0.2em] cursor-not-allowed border border-transparent hover:border-white/20">
-                            <i class="fa-solid fa-sync fa-spin mr-2"></i> <span data-i18n="auto_btn">Syncing...</span>
-                        </button>
-                    </div>
-                </div>
-            </div>
-        </section>
-
-        <section class="py-24 sm:py-32 px-4 sm:px-6">
-            <div class="max-w-2xl mx-auto text-center">
-                <div class="mb-4 font-tech text-acid text-xs tracking-[0.5em] uppercase animate-pulse" data-i18n="verify_label">Verification</div>
-                <h2 class="font-display text-3xl sm:text-4xl text-white mb-8 sm:mb-12" data-i18n="exec_title">Execute</h2>
-                
-                <div class="bg-surface border border-dim p-2 rounded-sm shadow-2xl relative group">
-                    <div class="absolute top-0 left-0 w-full h-1 bg-gradient-to-r from-transparent via-acid to-transparent opacity-50"></div>
-                    <div class="bg-void p-4 sm:p-6 font-mono text-left text-xs sm:text-sm relative overflow-hidden">
-                        <div class="flex gap-2 mb-4 opacity-30">
-                            <div class="w-3 h-3 rounded-full bg-red-500"></div>
-                            <div class="w-3 h-3 rounded-full bg-yellow-500"></div>
-                            <div class="w-3 h-3 rounded-full bg-green-500"></div>
-                        </div>
-                        <div class="text-subtle break-all">C:\Users\Dev> <span class="text-white typing-effect">claude</span></div>
-                        <div class="mt-2 text-acid">
-                            <span data-i18n="term_init">> Initializing...</span><br>
-                            <span data-i18n="term_conn">> Proxy: CONNECTED [127.0.0.1:8045]</span><br>
-                            <span data-i18n="term_auth">> Authentication: VERIFIED</span><br>
-                            <span data-i18n="term_welcome">> Welcome to Claude Code.</span>
-                        </div>
-                        <button onclick="copyToClipboard('claude')" class="absolute top-4 right-4 text-[10px] sm:text-xs text-subtle hover:text-white border border-dim hover:border-white px-2 py-1 transition-all" data-i18n="copy_cmd">COPY CMD</button>
-                    </div>
-                </div>
-            </div>
-        </section>
-    </main>
-
-    <footer class="border-t border-dim bg-surface py-8 sm:py-12 px-4 sm:px-6">
-        <div class="max-w-7xl mx-auto flex flex-col md:flex-row justify-between items-center gap-6">
-            <div class="flex items-center gap-3">
-                <i class="fa-solid fa-rocket text-subtle"></i>
-                <span class="font-tech text-subtle text-xs tracking-widest uppercase">Antigravity Tools // 2026</span>
-            </div>
-            <div class="font-mono text-[10px] sm:text-xs text-dim text-center md:text-right" data-i18n="footer_rights">
-                It has been created using artificial intelligence.
             </div>
         </div>
-    </footer>
 
-    <div id="toast" class="fixed bottom-10 right-5 sm:right-10 bg-acid text-black font-tech font-bold px-4 py-2 sm:px-6 sm:py-3 text-xs sm:text-sm transform translate-y-32 transition-transform duration-300 z-50 border border-white" data-i18n="toast_msg">
-        DATA COPIED TO CLIPBOARD
+        <!-- 🌍 ALT HABER VE HABERLER -->
+        <div class="glass-panel" style="margin-top: 2rem;">
+            <h2>📰 Son Dakika Haber Panosu</h2>
+            <div id="chatBoxHaber" class="chat-box" style="height: 350px; padding: 1rem;">
+                <!-- 🔄 TRANSFER HATTI -->
+                <div class="news-category-title">🔄 TRANSFER HATTI</div>
+                <div class="news-list-item" style="border-left-color: #fdc500;">
+                    <span class="news-badge badge-transfer">FLAŞ</span>
+                    <div class="news-content"><b>Leroy Sané:</b> Alman yıldızın menajeri Florya'da! 3 yıllık anlaşma tamamlanmak üzere.</div>
+                </div>
+                <div class="news-list-item">
+                    <span class="news-badge badge-transfer">GÖRÜŞME</span>
+                    <div class="news-content"><b>Noa Lang:</b> Hollandalı sol kanat için PSV ile 15M€ + Bonuslar konuşuluyor.</div>
+                </div>
+
+                <!-- 🚑 SAKATLIK & CEZA RAPORU -->
+                <div class="news-category-title">🚑 SAKATLIK & CEZA RAPORU</div>
+                <div class="news-list-item" style="border-left-color: #a90432;">
+                    <span class="news-badge badge-injury">ŞOK</span>
+                    <div class="news-content"><b>Victor Osimhen:</b> Son antrenmanda adalesinde çekme tespit edildi. 2 hafta sahalardan uzak!</div>
+                </div>
+                <div class="news-list-item">
+                    <span class="news-badge badge-injury">SAĞLAM</span>
+                    <div class="news-content"><b>Sacha Boey:</b> Bayern dönüşü formunu bulan yıldız bek, Göztepe maçında sahada.</div>
+                </div>
+
+                <!-- 📋 MAÇ GÜNÜ & KADRO -->
+                <div class="news-category-title">📋 MAÇ GÜNÜ & KADRO</div>
+                <div class="news-list-item" style="border-left-color: #28a745;">
+                    <span class="news-badge badge-match">MUHTEMEL 11</span>
+                    <div class="news-content"><b>Göztepe - GS:</b> Uğurcan Çakır, Singo, Sanchez, Abdülkerim, Jakobs, Torreira, İlkay Gündoğan, Gabriel Sara, Leroy Sané, Yunus Akgün, Mauro Icardi.</div>
+                </div>
+                <div class="news-list-item">
+                    <span class="news-badge badge-match">TAKTIK</span>
+                    <div class="news-content">Okan Buruk, Osimhen'in yokluğunda <b>Icardi-Sane-Yunus</b> üçlüsüyle bitiriciliğe odaklanacak.</div>
+                </div>
+
+                <!-- 🦁 FLORYA'DAN GELİŞMELER -->
+                <div class="news-category-title">🦁 FLORYA'DAN GELİŞMELER</div>
+                <div class="news-list-item" style="border-left-color: #4285f4;">
+                    <span class="news-badge badge-florya">İDMAN</span>
+                    <div class="news-content"><b>Okan Buruk:</b> Taktik antrenmanda topa sahip olma ve hızlı geçiş oyununa odaklandı.</div>
+                </div>
+                <div class="news-list-item">
+                    <span class="news-badge badge-florya">ALTYAPI</span>
+                    <div class="news-content"><b>Arda Ünyay:</b> Genç stoper, A Takım antrenmanlarındaki sertliğiyle teknik heyetin gözüne girdi.</div>
+                </div>
+            </div>
+        </div>
     </div>
 
-    <div id="lightbox" onclick="closeLightbox()">
-        <img id="lightbox-img" src="" alt="Full Screen">
+    <!-- 🏟️ DETAYLI VERİ MERKEZİ MODAL (CANLI SKOR TV TEMALI) -->
+    <div id="standingsModal" class="modal-overlay">
+        <div class="glass-panel modal-content score-tv-theme aura-glow" style="max-width: 900px;">
+            <div class="score-tv-header" style="display: flex; justify-content: space-between; align-items: center;">
+                <div>
+                    <h2 style="margin:0; border:none; padding:0;">🏟️ Süper Lig Veri Merkezi</h2>
+                    <p style="font-size: 0.8rem; color: var(--gs-yellow); margin:0;">8 Nisan 2026 | Canlı Veri Hattı</p>
+                </div>
+                <button class="btn-clear" onclick="toggleModal('standingsModal', false)" style="background: #a90432; border: 1px solid var(--gs-yellow);">KAPAT X</button>
+            </div>
+
+            <div class="score-tv-tabs">
+                <button id="tab-live" class="score-tv-tab active" onclick="switchDataTab('live')">📡 CANLI</button>
+                <button id="tab-finished" class="score-tv-tab" onclick="switchDataTab('finished')">🔚 BİTMİŞ</button>
+                <button id="tab-standings" class="score-tv-tab" onclick="switchDataTab('standings')">📊 PUAN DURUMU</button>
+                <button id="tab-fixture" class="score-tv-tab" onclick="switchDataTab('fixture')">📅 FİKSTÜR</button>
+            </div>
+
+            <div id="scoreTvContainer" class="score-tv-container" style="min-height: 400px; padding: 10px;">
+                <!-- JavaScript burayı dinamik olarak dolduracak -->
+                <div class="score-tv-section" style="text-align: center; padding: 5rem;">
+                    <div class="pulse-red" style="margin: 0 auto 1rem;"></div>
+                    <p>Veri Merkezi Yükleniyor...</p>
+                </div>
+            </div>
+
+            <div style="margin-top: 1.5rem; padding-top: 1rem; border-top: 1px solid rgba(255,255,255,0.1); display: flex; justify-content: space-between; align-items: center; font-size: 0.75rem; color: var(--text-second);">
+                <span>Veri Kaynağı: Canlı Skor TV & TFF Resmi (Simüle)</span>
+                <span style="color: var(--gs-yellow);">* Galatasaray'ın maçına 24 saatten az kaldı!</span>
+            </div>
+        </div>
     </div>
 
-    <script>
-        const translations = {
-            en: {
-                nav_proto: "Protocol: Active",
-                nav_accounts: "Accounts",
-                nav_proxy: "Proxy Link",
-                nav_env: "Environment",
-                hero_badge: "System Online",
-                hero_title_1: "Break The",
-                hero_title_2: "Gravity",
-                hero_desc: "Initialize direct uplink between Google-provided free Claude models and your local development environment.",
-                btn_download: "Initialize Tool",
-                btn_cli: "Get Claude CLI",
-                phase_01: "PHASE 01",
-                auth_title_1: "Authentication",
-                auth_title_2: "Sequence",
-                step_01_title: "SYSTEM INJECTION",
-                step_01_desc: "Launch Antigravity Tools. Execute \"Add Account\". This initiates the OAuth bridge via browser.",
-                step_02_title: "SYNC VERIFICATION",
-                step_02_desc: "Navigate to Antigravity (Google Service). Re-authenticate with the injected accounts to finalize the handshake.",
-                warn_title: "WARNING: CRITICAL STEP",
-                warn_desc: "Skipping secondary verification will result in API refusal. Both systems must acknowledge the user identity.",
-                phase_02: "PHASE 02",
-                proxy_title_2: "Uplink",
-                proxy_status: "/// READY",
-                proxy_target: "TARGET:",
-                proxy_target_val: "API Proxy Tab",
-                proxy_proto: "PROTOCOL:",
-                proxy_proto_val: "Allow LAN Access",
-                proxy_auto: "AUTOSTART:",
-                proxy_auto_val: "Optional",
-                extract_title: "Extraction Required",
-                extract_desc: "Initialize service to generate the access key.",
-                btn_copy: "[COPY]",
-                phase_03: "PHASE 03",
-                env_title_2: "Variables",
-                env_subtitle: "Mapping the Claude bridge to the local operating system kernel.",
-                step_31_label: "STEP 3.1 // LOCATE",
-                step_31_title: "System Search",
-                step_31_desc: "> Press WIN Key <br> > Input \"env\" or \"ortam değişkenleri\" <br> > Select \"Edit environment variables for your account\"",
-                step_32_label: "STEP 3.2 // INITIATE",
-                step_32_title: "Create New Variable",
-                step_32_desc: "Focus on the upper section labeled \"User variables\".<br> Click the button marked [NEW].",
-                var_name: "Variable Name",
-                var_val: "Variable Value",
-                var_paste: "[PASTE YOUR SK-ANT KEY HERE]",
-                auto_title_1: "Alternative Route:",
-                auto_title_2: "Auto-Sync",
-                auto_desc: "Bypass manual configuration if environment permits. Execute \"Sync Now\" within the main tool interface.",
-                auto_btn: "Syncing...",
-                verify_label: "Verification",
-                exec_title: "Execute",
-                term_init: "> Initializing...",
-                term_conn: "> Proxy: CONNECTED [127.0.0.1:8045]",
-                term_auth: "> Authentication: VERIFIED",
-                term_welcome: "> Welcome to Claude Code.",
-                copy_cmd: "COPY CMD",
-                footer_rights: "It was created using artificial intelligence.",
-                toast_msg: "DATA COPIED TO CLIPBOARD",
-                scan_text: "CLICK TO SCAN"
-            },
-            tr: {
-                nav_proto: "Protokol: Aktif",
-                nav_accounts: "Hesaplar",
-                nav_proxy: "Proxy Linki",
-                nav_env: "Ortam Değişkeni",
-                hero_badge: "Sistem Çevrimiçi",
-                hero_title_1: "Yerçekimini",
-                hero_title_2: "Kırın",
-                hero_desc: "Google'ın sağladığı ücretsiz Claude modelleri ile yerel geliştirme ortamınız arasında doğrudan bağlantı kurun.",
-                btn_download: "Aracı İndir",
-                btn_cli: "Claude CLI Edin",
-                phase_01: "AŞAMA 01",
-                auth_title_1: "Kimlik Doğrulama",
-                auth_title_2: "Sekansı",
-                step_01_title: "SİSTEM ENJEKSİYONU",
-                step_01_desc: "Antigravity Tools'u başlatın. 'Add Account' komutunu çalıştırın. Bu, tarayıcı üzerinden OAuth köprüsünü başlatır.",
-                step_02_title: "SENKRONİZASYON DOĞRULAMASI",
-                step_02_desc: "Antigravity (Google Servisi) sayfasına gidin. El sıkışmayı tamamlamak için enjekte edilen hesaplarla tekrar kimlik doğrulayın.",
-                warn_title: "UYARI: KRİTİK ADIM",
-                warn_desc: "İkincil doğrulamayı atlamak API reddine neden olur. Her iki sistem de kullanıcı kimliğini tanımalıdır.",
-                phase_02: "AŞAMA 02",
-                proxy_title_2: "Bağlantısı",
-                proxy_status: "/// HAZIR",
-                proxy_target: "HEDEF:",
-                proxy_target_val: "API Proxy Sekmesi",
-                proxy_proto: "PROTOKOL:",
-                proxy_proto_val: "LAN Erişimine İzin Ver",
-                proxy_auto: "OTO-BAŞLAT:",
-                proxy_auto_val: "İsteğe Bağlı",
-                extract_title: "Çıkarım Gerekli",
-                extract_desc: "Erişim anahtarını oluşturmak için servisi başlatın.",
-                btn_copy: "[KOPYALA]",
-                phase_03: "AŞAMA 03",
-                env_title_2: "Değişkenleri",
-                env_subtitle: "Claude köprüsünü yerel işletim sistemi çekirdeğine haritalama.",
-                step_31_label: "ADIM 3.1 // KONUMLANDIR",
-                step_31_title: "Sistem Araması",
-                step_31_desc: "> WIN Tuşuna basın <br> > 'env' veya 'ortam değişkenleri' yazın <br> > 'Hesabınız için ortam değişkenlerini düzenleyin' seçeneğini seçin",
-                step_32_label: "ADIM 3.2 // BAŞLAT",
-                step_32_title: "Yeni Değişken Oluştur",
-                step_32_desc: "'Kullanıcı değişkenleri' etiketli üst bölüme odaklanın.<br> [YENİ] işaretli butona tıklayın.",
-                var_name: "Değişken Adı",
-                var_val: "Değişken Değeri",
-                var_paste: "[SK-ANT ANAHTARINI BURAYA YAPIŞTIR]",
-                auto_title_1: "Alternatif Rota:",
-                auto_title_2: "Oto-Senk",
-                auto_desc: "Ortam izin veriyorsa manuel yapılandırmayı atlayın. Ana araç arayüzünde 'Şimdi Senkronize Et' komutunu çalıştırın.",
-                auto_btn: "Senkronize Ediliyor...",
-                verify_label: "Doğrulama",
-                exec_title: "Çalıştır",
-                term_init: "> Başlatılıyor...",
-                term_conn: "> Proxy: BAĞLANDI [127.0.0.1:8045]",
-                term_auth: "> Kimlik Doğrulama: DOĞRULANDI",
-                term_welcome: "> Claude Code'a Hoşgeldiniz.",
-                copy_cmd: "CMD KOPYALA",
-                footer_rights: "Yapay zeka ile oluşturuldu.",
-                toast_msg: "VERİ PANOYA KOPYALANDI",
-                scan_text: "TARAMAK İÇİN TIKLA"
-            }
-        };
+    <script src="script.js?v=1905"></script>
+</body>
 
-        let currentLang = 'en';
-
-        function setLanguage(lang) {
-            currentLang = lang;
-            document.getElementById('lang-display').textContent = lang.toUpperCase();
-            
-            document.querySelectorAll('[data-i18n]').forEach(el => {
-                const key = el.getAttribute('data-i18n');
-                if (translations[lang][key]) {
-                    el.innerHTML = translations[lang][key];
-                }
-            });
-
-            document.querySelectorAll('[data-scan-text]').forEach(el => {
-                el.setAttribute('data-scan-text', translations[lang].scan_text);
-            });
-        }
-
-        function toggleLanguage() {
-            setLanguage(currentLang === 'en' ? 'tr' : 'en');
-        }
-
-        function copyToClipboard(text) {
-            const textarea = document.createElement('textarea');
-            textarea.value = text;
-            document.body.appendChild(textarea);
-            textarea.select();
-            document.execCommand('copy');
-            document.body.removeChild(textarea);
-            
-            const toast = document.getElementById('toast');
-            toast.classList.remove('translate-y-32');
-            setTimeout(() => {
-                toast.classList.add('translate-y-32');
-            }, 2500);
-        }
-
-        function openLightbox(src) {
-            const lightbox = document.getElementById('lightbox');
-            const lightboxImg = document.getElementById('lightbox-img');
-            lightboxImg.src = src;
-            lightbox.classList.add('active');
-            document.body.style.overflow = 'hidden';
-        }
-
-        function closeLightbox() {
-            const lightbox = document.getElementById('lightbox');
-            lightbox.classList.remove('active');
-            document.body.style.overflow = 'auto';
-        }
-
-        document.addEventListener('keydown', function(event) {
-            if (event.key === "Escape") closeLightbox();
-        });
-
-        document.addEventListener('DOMContentLoaded', () => {
-            const userLang = navigator.language || navigator.userLanguage;
-            if (userLang.startsWith('tr')) {
+</html>
                 setLanguage('tr');
             } else {
                 setLanguage('en');
